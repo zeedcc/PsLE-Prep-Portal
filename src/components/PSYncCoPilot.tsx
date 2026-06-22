@@ -33,6 +33,7 @@ export default function PSYncCoPilot() {
   const [customApiKey, setCustomApiKey] = useState(() => {
     return localStorage.getItem('yuki_custom_gemini_api_key') || '';
   });
+  const [tempApiKey, setTempApiKey] = useState(customApiKey);
   const [showKeyInstructions, setShowKeyInstructions] = useState(false);
 
   // Local tracking of saved clips
@@ -173,34 +174,45 @@ export default function PSYncCoPilot() {
           </div>
         )}
 
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="password"
             placeholder="Paste your Gemini API Key here (AIzaSy...)"
-            value={customApiKey}
-            onChange={(e) => {
-              const val = e.target.value.trim();
-              setCustomApiKey(val);
-              if (val) {
-                localStorage.setItem('yuki_custom_gemini_api_key', val);
-              } else {
-                localStorage.removeItem('yuki_custom_gemini_api_key');
-              }
-            }}
+            value={tempApiKey}
+            onChange={(e) => setTempApiKey(e.target.value.trim())}
             className="flex-1 bg-white border-2 border-[#FFD1DC] rounded-xl px-3 py-1.5 text-xs text-gray-800 placeholder-pink-200 focus:outline-[#FF5D8F] focus:border-transparent transition-all font-mono"
           />
-          {customApiKey && (
+          <div className="flex gap-2">
             <button
               onClick={() => {
-                setCustomApiKey('');
-                localStorage.removeItem('yuki_custom_gemini_api_key');
-                alert('Custom key deleted. Reverted to shared platform credentials. 🌻');
+                if (tempApiKey) {
+                  localStorage.setItem('yuki_custom_gemini_api_key', tempApiKey);
+                  setCustomApiKey(tempApiKey);
+                  alert('Gemini API Key successfully saved! 🌸✨ Your custom key is ready to use.');
+                } else {
+                  localStorage.removeItem('yuki_custom_gemini_api_key');
+                  setCustomApiKey('');
+                  alert('API Key cleared. Using shared platform credentials. 🌻');
+                }
               }}
-              className="px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs cursor-pointer transition-all"
+              className="px-4 py-1.5 rounded-xl bg-[#FF5D8F] hover:bg-[#FF4D6D] text-white font-bold text-xs cursor-pointer transition-all shadow-xs"
             >
-              Clear
+              Save Key
             </button>
-          )}
+            {(tempApiKey || customApiKey) && (
+              <button
+                onClick={() => {
+                  setTempApiKey('');
+                  setCustomApiKey('');
+                  localStorage.removeItem('yuki_custom_gemini_api_key');
+                  alert('Custom key cleared. Reverted to shared platform credentials. 🌻');
+                }}
+                className="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-[#E5E7EB] text-gray-600 font-bold text-xs cursor-pointer transition-all"
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
