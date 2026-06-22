@@ -138,6 +138,21 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
       suite: 'Free Tier',
     });
 
+    // Initialize empty/scratch metrics and achievements state for precise isolation
+    const userEmailKey = normalizedEmail;
+    localStorage.setItem(`yuki_stats_${userEmailKey}`, JSON.stringify({ quizzesTaken: 0, avgScore: 0, plansGenerated: 0 }));
+    localStorage.setItem(`yuki_${userEmailKey}_completed_tos_topics`, JSON.stringify([]));
+    localStorage.setItem(`yuki_${userEmailKey}_mastered_laws`, JSON.stringify([]));
+    localStorage.setItem(`yuki_${userEmailKey}_boardpass_ph_subject_notes`, JSON.stringify({}));
+    localStorage.setItem(`yuki_${userEmailKey}_calendar_events`, JSON.stringify([]));
+    localStorage.setItem(`yuki_${userEmailKey}_calendar_habits`, JSON.stringify([
+      { id: 'hab-1', name: 'Read 30 mins DSM-5-TR Disorders' },
+      { id: 'hab-2', name: 'Practice 20 clinical vignettes' },
+      { id: 'hab-3', name: 'Take GWA Pomodoro shield locks' }
+    ]));
+    localStorage.setItem(`yuki_${userEmailKey}_calendar_habits_log`, JSON.stringify({}));
+    localStorage.setItem(`yuki_${userEmailKey}_calendar_moods`, JSON.stringify({}));
+
     setSuccessMsg('Registration complete! Welcome to the PsLE preparation program. Logging you in... 🐾🎨');
     setTimeout(() => {
       onSuccess(normalizedEmail);

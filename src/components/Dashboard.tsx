@@ -51,9 +51,12 @@ export default function Dashboard({ stats, onNavigate, onSelectSubject }: Dashbo
     "RA 8188 - Wage Rates Adjustments Act"
   ];
 
+  const email = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+
   const [checkedLaws, setCheckedLaws] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('psle_mastered_laws');
+      const userKey = `yuki_${email}_mastered_laws`;
+      const saved = localStorage.getItem(userKey) || localStorage.getItem('psle_mastered_laws');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -68,7 +71,8 @@ export default function Dashboard({ stats, onNavigate, onSelectSubject }: Dashbo
       ? checkedLaws.filter(l => l !== law)
       : [...checkedLaws, law];
     setCheckedLaws(updated);
-    localStorage.setItem('psle_mastered_laws', JSON.stringify(updated));
+    const userKey = `yuki_${email}_mastered_laws`;
+    localStorage.setItem(userKey, JSON.stringify(updated));
   };
 
   // Daily psychologists motivational quote standard to domestic prep

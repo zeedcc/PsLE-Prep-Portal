@@ -54,17 +54,22 @@ export default function MockExamEngine({
   const [newNoteText, setNewNoteText] = useState('');
   const [activeNotesSubject, setActiveNotesSubject] = useState<'abnormal' | 'assessment' | 'counseling' | 'clinical' | 'ethics'>('abnormal');
 
+  const email = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+
   // Load notes on component mount
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('boardpass_ph_subject_notes');
+      const userKey = `yuki_${email}_boardpass_ph_subject_notes`;
+      const stored = localStorage.getItem(userKey) || localStorage.getItem('boardpass_ph_subject_notes');
       if (stored) {
         setNotesBySubject(JSON.parse(stored));
+      } else {
+        setNotesBySubject({});
       }
     } catch (e) {
       console.error('Error loading subject notes:', e);
     }
-  }, []);
+  }, [email]);
 
   // Sync activeNotesSubject when currently viewed question changes
   useEffect(() => {
@@ -91,7 +96,8 @@ export default function MockExamEngine({
     };
 
     setNotesBySubject(updated);
-    localStorage.setItem('boardpass_ph_subject_notes', JSON.stringify(updated));
+    const userKey = `yuki_${email}_boardpass_ph_subject_notes`;
+    localStorage.setItem(userKey, JSON.stringify(updated));
     setNewNoteText('');
   };
 
@@ -102,7 +108,8 @@ export default function MockExamEngine({
       [subj]: updatedSubjNotes
     };
     setNotesBySubject(updated);
-    localStorage.setItem('boardpass_ph_subject_notes', JSON.stringify(updated));
+    const userKey = `yuki_${email}_boardpass_ph_subject_notes`;
+    localStorage.setItem(userKey, JSON.stringify(updated));
   };
 
   // Subject code display values

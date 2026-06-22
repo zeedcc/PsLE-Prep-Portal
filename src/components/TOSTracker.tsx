@@ -278,9 +278,12 @@ const PRC_TOS_DATA: TOSCategory[] = [
 ];
 
 export default function TOSTracker() {
+  const email = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+
   const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(() => {
     try {
-      const stored = localStorage.getItem('yuki_completed_tos_topics');
+      const userKey = `yuki_${email}_completed_tos_topics`;
+      const stored = localStorage.getItem(userKey) || localStorage.getItem('yuki_completed_tos_topics');
       return stored ? JSON.parse(stored) : [];
     } catch {
       return [];
@@ -297,8 +300,9 @@ export default function TOSTracker() {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    localStorage.setItem('yuki_completed_tos_topics', JSON.stringify(completedTopicIds));
-  }, [completedTopicIds]);
+    const userKey = `yuki_${email}_completed_tos_topics`;
+    localStorage.setItem(userKey, JSON.stringify(completedTopicIds));
+  }, [completedTopicIds, email]);
 
   const handleToggleTopic = (topicId: string) => {
     setCompletedTopicIds((prev) =>

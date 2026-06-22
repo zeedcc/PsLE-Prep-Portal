@@ -83,11 +83,42 @@ export default function App() {
   };
 
   // Stats states kept across review activity
-  const [stats, setStats] = useState({
-    quizzesTaken: 1,
-    avgScore: 82,
-    plansGenerated: 0,
+  const [stats, setStats] = useState(() => {
+    try {
+      const email = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+      const stored = localStorage.getItem(`yuki_stats_${email}`);
+      if (stored) return JSON.parse(stored);
+      if (email === 'niszelmariedizondelacruz@gmail.com') {
+        return { quizzesTaken: 3, avgScore: 84.5, plansGenerated: 1 };
+      }
+      return { quizzesTaken: 0, avgScore: 0, plansGenerated: 0 };
+    } catch {
+      return { quizzesTaken: 0, avgScore: 0, plansGenerated: 0 };
+    }
   });
+
+  // Keep stats in sync when email coordinates change
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(`yuki_stats_${userEmail}`);
+      if (stored) {
+        setStats(JSON.parse(stored));
+      } else {
+        if (userEmail === 'niszelmariedizondelacruz@gmail.com') {
+          setStats({ quizzesTaken: 3, avgScore: 84.5, plansGenerated: 1 });
+        } else {
+          setStats({ quizzesTaken: 0, avgScore: 0, plansGenerated: 0 });
+        }
+      }
+    } catch (e) {
+      console.error('Error syncing user stats state:', e);
+    }
+  }, [userEmail]);
+
+  // Keep localStorage updated when stats change
+  useEffect(() => {
+    localStorage.setItem(`yuki_stats_${userEmail}`, JSON.stringify(stats));
+  }, [stats, userEmail]);
 
   const handleAddQuizScore = (score: number) => {
     setStats((prev) => {
@@ -478,7 +509,7 @@ export default function App() {
             )}
 
             {activeTab === 'metrics' && (
-              <AchievementsMetrics />
+              <AchievementsMetrics stats={stats} />
             )}
 
             {activeTab === 'focus' && (
@@ -504,7 +535,14 @@ export default function App() {
             )}
 
             {activeTab === 'admin' && (
-              <CurriculumAdmin />
+              <CurriculumAdmin
+                currentUserEmail={userEmail}
+                onResetUserStats={(emailToReset) => {
+                  if (emailToReset.toLowerCase() === userEmail.toLowerCase()) {
+                    setStats({ quizzesTaken: 0, avgScore: 0, plansGenerated: 0 });
+                  }
+                }}
+              />
             )}
           </div>
 

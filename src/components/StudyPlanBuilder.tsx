@@ -99,10 +99,13 @@ export default function StudyPlanBuilder({ onPlanGenerated }: StudyPlanBuilderPr
     return today.toISOString().split('T')[0];
   });
 
+  const email = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+
   // Calendar Events State
   const [events, setEvents] = useState<Array<{ id: string; date: string; text: string }>>(() => {
     try {
-      const stored = localStorage.getItem('yuki_calendar_events');
+      const emailLocal = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+      const stored = localStorage.getItem(`yuki_${emailLocal}_calendar_events`) || localStorage.getItem('yuki_calendar_events');
       return stored ? JSON.parse(stored) : [
         { id: 'ev-1', date: new Date().toISOString().split('T')[0], text: 'Simulate Mock abnormal psychology exam segment' }
       ];
@@ -114,7 +117,8 @@ export default function StudyPlanBuilder({ onPlanGenerated }: StudyPlanBuilderPr
   // Habit Tracker State
   const [habits, setHabits] = useState<Array<{ id: string; name: string }>>(() => {
     try {
-      const stored = localStorage.getItem('yuki_calendar_habits');
+      const emailLocal = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+      const stored = localStorage.getItem(`yuki_${emailLocal}_calendar_habits`) || localStorage.getItem('yuki_calendar_habits');
       return stored ? JSON.parse(stored) : [
         { id: 'hab-1', name: 'Read 30 mins DSM-5-TR Disorders' },
         { id: 'hab-2', name: 'Practice 20 clinical vignettes' },
@@ -132,7 +136,8 @@ export default function StudyPlanBuilder({ onPlanGenerated }: StudyPlanBuilderPr
   // Habit Completions logging state by key: "YYYY-MM-DD-habitId" -> boolean
   const [habitLogs, setHabitLogs] = useState<Record<string, boolean>>(() => {
     try {
-      const stored = localStorage.getItem('yuki_calendar_habits_log');
+      const emailLocal = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+      const stored = localStorage.getItem(`yuki_${emailLocal}_calendar_habits_log`) || localStorage.getItem('yuki_calendar_habits_log');
       return stored ? JSON.parse(stored) : {};
     } catch {
       return {};
@@ -142,7 +147,8 @@ export default function StudyPlanBuilder({ onPlanGenerated }: StudyPlanBuilderPr
   // Daily Mood Logs state: "YYYY-MM-DD" -> emoji
   const [moods, setMoods] = useState<Record<string, string>>(() => {
     try {
-      const stored = localStorage.getItem('yuki_calendar_moods');
+      const emailLocal = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+      const stored = localStorage.getItem(`yuki_${emailLocal}_calendar_moods`) || localStorage.getItem('yuki_calendar_moods');
       return stored ? JSON.parse(stored) : {};
     } catch {
       return {};
@@ -151,20 +157,20 @@ export default function StudyPlanBuilder({ onPlanGenerated }: StudyPlanBuilderPr
 
   // Write variables back to local storage upon modification
   useEffect(() => {
-    localStorage.setItem('yuki_calendar_events', JSON.stringify(events));
-  }, [events]);
+    localStorage.setItem(`yuki_${email}_calendar_events`, JSON.stringify(events));
+  }, [events, email]);
 
   useEffect(() => {
-    localStorage.setItem('yuki_calendar_habits', JSON.stringify(habits));
-  }, [habits]);
+    localStorage.setItem(`yuki_${email}_calendar_habits`, JSON.stringify(habits));
+  }, [habits, email]);
 
   useEffect(() => {
-    localStorage.setItem('yuki_calendar_habits_log', JSON.stringify(habitLogs));
-  }, [habitLogs]);
+    localStorage.setItem(`yuki_${email}_calendar_habits_log`, JSON.stringify(habitLogs));
+  }, [habitLogs, email]);
 
   useEffect(() => {
-    localStorage.setItem('yuki_calendar_moods', JSON.stringify(moods));
-  }, [moods]);
+    localStorage.setItem(`yuki_${email}_calendar_moods`, JSON.stringify(moods));
+  }, [moods, email]);
 
   // Calendar Arithmetic Helpers
   const currentYear = currentDate.getFullYear();

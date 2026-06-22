@@ -17,24 +17,29 @@ interface PerformanceMetric {
   status: 'Mastered' | 'Passing' | 'Needs Review';
 }
 
-export default function AchievementsMetrics() {
+interface AchievementsMetricsProps {
+  stats: {
+    quizzesTaken: number;
+    avgScore: number;
+    plansGenerated: number;
+  };
+}
+
+export default function AchievementsMetrics({ stats }: AchievementsMetricsProps) {
+  const email = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+
   const [completedTopicIds] = useState<string[]>(() => {
     try {
-      const stored = localStorage.getItem('yuki_completed_tos_topics');
+      const userKey = `yuki_${email}_completed_tos_topics`;
+      const stored = localStorage.getItem(userKey) || localStorage.getItem('yuki_completed_tos_topics');
       return stored ? JSON.parse(stored) : [];
     } catch {
       return [];
     }
   });
 
-  const [quizzesCount] = useState<number>(() => {
-    // We can infer or grab from local state
-    return 3; 
-  });
-
-  const [averageScore] = useState<number>(() => {
-    return 84.5;
-  });
+  const quizzesCount = stats.quizzesTaken;
+  const averageScore = Math.round(stats.avgScore);
 
   // Calculate stats
   const totalCompletedTopics = completedTopicIds.length;

@@ -3,9 +3,14 @@ import { ShieldCheck, Lock, Sparkles, Send, PlusCircle, Trash, RefreshCw, Layers
 import { Question, CaseStudyVignette } from '../types';
 import { useFirebaseSync } from '../contexts/FirebaseSyncContext';
 
-export default function CurriculumAdmin() {
+interface CurriculumAdminProps {
+  currentUserEmail?: string;
+  onResetUserStats?: (email: string) => void;
+}
+
+export default function CurriculumAdmin({ currentUserEmail, onResetUserStats }: CurriculumAdminProps = {}) {
   const [activeUserEmail, setActiveUserEmail] = useState(() => {
-    return localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+    return currentUserEmail || localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
   });
 
   // Tab switch state for the modular admin workflow
@@ -159,6 +164,31 @@ export default function CurriculumAdmin() {
     }
   };
 
+  // Reset user-specific metrics and achievements handler
+  const handleResetUserMetrics = (userEmail: string) => {
+    const confirmReset = window.confirm(`Are you sure you want to completely reset all study progress, achievements, mock score statistics, and checklist logs for student: ${userEmail}? This will revert them back to a clean slate.`);
+    if (confirmReset) {
+      const emailLower = userEmail.toLowerCase().trim();
+      
+      // Reset user-specific keys
+      localStorage.removeItem(`yuki_stats_${emailLower}`);
+      localStorage.removeItem(`yuki_${emailLower}_completed_tos_topics`);
+      localStorage.removeItem(`yuki_${emailLower}_mastered_laws`);
+      localStorage.removeItem(`yuki_${emailLower}_boardpass_ph_subject_notes`);
+      localStorage.removeItem(`yuki_${emailLower}_calendar_events`);
+      localStorage.removeItem(`yuki_${emailLower}_calendar_habits`);
+      localStorage.removeItem(`yuki_${emailLower}_calendar_habits_log`);
+      localStorage.removeItem(`yuki_${emailLower}_calendar_moods`);
+      
+      // Notify parent app if it is the currently active user
+      if (onResetUserStats) {
+        onResetUserStats(emailLower);
+      }
+      
+      alert(`Success! Reset all Achievements & Metrics for ${userEmail}. 🎓🦉`);
+    }
+  };
+
   // Announcements Handlers
   const handlePostAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,7 +257,7 @@ export default function CurriculumAdmin() {
               Curriculum Admin Access Restricted
             </h3>
             <p className="text-xs text-gray-500 leading-relaxed font-sans max-w-md">
-              Board examiner and custom question author settings are restricted exclusively to the lead coordinator at <strong className="text-pink-700">studyfilesbyz@gmail.com</strong>.
+              Board examiner and custom question author settings are restricted exclusively to the lead coordinator <strong className="text-pink-700">admin</strong>.
             </p>
           </div>
 
@@ -252,7 +282,7 @@ export default function CurriculumAdmin() {
             Curriculum, Exams, & Diagnostics Manager 🩺⚙️
           </h2>
           <p className="text-xs text-purple-200 mt-1 max-w-2xl leading-relaxed">
-            Lead Coordinator Entry Session for <span className="font-mono font-bold text-pink-300">studyfilesbyz@gmail.com</span>. Configure subscriptions, post study notices, reply to feedback coordinates, and insert syllabus mock files.
+            Lead Coordinator Entry Session for the <span className="font-mono font-bold text-pink-300">admin</span>. Configure subscriptions, post study notices, reply to feedback coordinates, and insert syllabus mock files.
           </p>
         </div>
       </div>
@@ -418,6 +448,7 @@ export default function CurriculumAdmin() {
                   <th className="p-3">Challenge answer</th>
                   <th className="p-3">Assigned Access Suite</th>
                   <th className="p-3 text-right">Upgrade / Alter Suite Access</th>
+                  <th className="p-3 text-right">Reset Achievements & Metrics</th>
                 </tr>
               </thead>
               <tbody>
@@ -449,6 +480,15 @@ export default function CurriculumAdmin() {
                           <option value="Monthly Clinical Suite (₱149)">Monthly Clinical Suite (₱149)</option>
                           <option value="Lifetime Access (₱249)">Lifetime Access (₱249)</option>
                         </select>
+                      </td>
+                      <td className="p-3 text-right">
+                        <button
+                          onClick={() => handleResetUserMetrics(userIdx.email)}
+                          title="Reset student achievements & metrics to clean slate"
+                          className="px-2.5 py-1 text-[10.5px] font-bold text-[#FF5D8F] hover:bg-pink-100/50 hover:text-[#FF4D6D] border-2 border-[#FFD1DC] rounded-xl cursor-pointer transition-colors"
+                        >
+                          Reset Progress
+                        </button>
                       </td>
                     </tr>
                   );
