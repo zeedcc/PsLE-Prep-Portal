@@ -102,7 +102,7 @@ export default function CashHelpDesk() {
             GCash Support & Clinical Help Desk 📞🌸
           </h2>
           <p className="text-xs text-pink-950/80 mt-1 max-w-xl leading-relaxed">
-            Directly connect with BoardPassPH coordinates. Submit technical review issues or simulate digital donations to expand server bandwidth.
+            Directly connect with BoardPassPH coordinates. Submit technical review issues or upgrade your account to premium suites.
           </p>
         </div>
       </div>

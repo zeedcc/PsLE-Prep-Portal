@@ -11,6 +11,7 @@ interface FirebaseSyncContextType {
   customQuestions: Question[];
   customVignettes: CaseStudyVignette[];
   loading: boolean;
+  isSyncError: boolean;
   saveUser: (email: string, userDetails: any) => Promise<void>;
   addTransaction: (tx: any) => Promise<void>;
   approveTransaction: (txId: string) => Promise<void>;
@@ -36,6 +37,7 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
   const [customQuestions, setCustomQuestions] = useState<Question[]>([]);
   const [customVignettes, setCustomVignettes] = useState<CaseStudyVignette[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isSyncError, setIsSyncError] = useState(false);
 
   useEffect(() => {
     // 1. Initial Local fallback to make sure there's zero UI interruption
@@ -74,10 +76,12 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         setUsers(uObj);
         localStorage.setItem('yuki_db_users', JSON.stringify(uObj));
       }, (error) => {
+        setIsSyncError(true);
         handleFirestoreError(error, OperationType.LIST, 'users');
       });
       unsubscribeList.push(unsubUsers);
     } catch (err) {
+      setIsSyncError(true);
       console.warn('Failed users listener:', err);
     }
 
@@ -93,10 +97,12 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         setTransactions(txArray);
         localStorage.setItem('yuki_gcash_transactions', JSON.stringify(txArray));
       }, (error) => {
+        setIsSyncError(true);
         handleFirestoreError(error, OperationType.LIST, 'gcash_transactions');
       });
       unsubscribeList.push(unsubTx);
     } catch (err) {
+      setIsSyncError(true);
       console.warn('Failed tx listener:', err);
     }
 
@@ -111,10 +117,12 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         setAnnouncements(annArray);
         localStorage.setItem('yuki_announcements', JSON.stringify(annArray));
       }, (error) => {
+        setIsSyncError(true);
         handleFirestoreError(error, OperationType.LIST, 'announcements');
       });
       unsubscribeList.push(unsubAnn);
     } catch (err) {
+      setIsSyncError(true);
       console.warn('Failed announcements listener:', err);
     }
 
@@ -129,10 +137,12 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         setTickets(itemArray);
         localStorage.setItem('yuki_help_tickets', JSON.stringify(itemArray));
       }, (error) => {
+        setIsSyncError(true);
         handleFirestoreError(error, OperationType.LIST, 'help_tickets');
       });
       unsubscribeList.push(unsubTk);
     } catch (err) {
+      setIsSyncError(true);
       console.warn('Failed tickets listener:', err);
     }
 
@@ -146,10 +156,12 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         setCustomQuestions(qArray);
         localStorage.setItem('yuki_custom_questions', JSON.stringify(qArray));
       }, (error) => {
+        setIsSyncError(true);
         handleFirestoreError(error, OperationType.LIST, 'custom_questions');
       });
       unsubscribeList.push(unsubQ);
     } catch (err) {
+      setIsSyncError(true);
       console.warn('Failed questions listener:', err);
     }
 
@@ -163,10 +175,12 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         setCustomVignettes(vArray);
         localStorage.setItem('yuki_custom_vignettes', JSON.stringify(vArray));
       }, (error) => {
+        setIsSyncError(true);
         handleFirestoreError(error, OperationType.LIST, 'custom_vignettes');
       });
       unsubscribeList.push(unsubV);
     } catch (err) {
+      setIsSyncError(true);
       console.warn('Failed vignettes listener:', err);
     }
 
@@ -424,6 +438,7 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
         customQuestions,
         customVignettes,
         loading,
+        isSyncError,
         saveUser,
         addTransaction,
         approveTransaction,

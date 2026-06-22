@@ -398,7 +398,7 @@ export default function App() {
               >
                 <div className="flex items-center gap-2.5">
                   <Coins className="w-3.5 h-3.5 shrink-0" />
-                  <span>GCash Support & Help</span>
+                  <span>Upgrade & send tickets</span>
                 </div>
                 <ChevronRight className={`w-3 h-3 opacity-80 ${activeTab === 'help' ? 'text-white' : 'text-[#D5C2E7]'}`} />
               </button>
