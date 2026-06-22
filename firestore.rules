@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global denial fallback safeguarding everything outside our scope
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Scoped permissions for synced datasets
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    match /gcash_transactions/{txId} {
+      allow read, write: if true;
+    }
+
+    match /announcements/{annId} {
+      allow read, write: if true;
+    }
+
+    match /help_tickets/{ticketId} {
+      allow read, write: if true;
+    }
+
+    match /custom_questions/{qId} {
+      allow read, write: if true;
+    }
+
+    match /custom_vignettes/{vId} {
+      allow read, write: if true;
+    }
+  }
+}

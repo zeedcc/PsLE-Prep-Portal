@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Lock, Sparkles, Send, PlusCircle, Trash, RefreshCw, Layers, Users, CreditCard, Megaphone, MessageSquare, Check, X, Award } from 'lucide-react';
 import { Question, CaseStudyVignette } from '../types';
+import { useFirebaseSync } from '../contexts/FirebaseSyncContext';
 
 export default function CurriculumAdmin() {
   const [activeUserEmail, setActiveUserEmail] = useState(() => {
@@ -10,60 +11,26 @@ export default function CurriculumAdmin() {
   // Tab switch state for the modular admin workflow
   const [adminTab, setAdminTab] = useState<'payments' | 'users' | 'announcements' | 'tickets' | 'content'>('payments');
 
-  // Load existing entities from localStorage
-  const [users, setUsers] = useState<Record<string, any>>(() => {
-    try {
-      const stored = localStorage.getItem('yuki_db_users');
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  const [transactions, setTransactions] = useState<any[]>(() => {
-    try {
-      const stored = localStorage.getItem('yuki_gcash_transactions');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [announcements, setAnnouncements] = useState<any[]>(() => {
-    try {
-      const stored = localStorage.getItem('yuki_announcements');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [tickets, setTickets] = useState<any[]>(() => {
-    try {
-      const stored = localStorage.getItem('yuki_help_tickets');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [customQuestions, setCustomQuestions] = useState<Question[]>(() => {
-    try {
-      const stored = localStorage.getItem('yuki_custom_questions');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [customVignettes, setCustomVignettes] = useState<CaseStudyVignette[]>(() => {
-    try {
-      const stored = localStorage.getItem('yuki_custom_vignettes');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Load existing entities from live Firebase realtime syncing hook
+  const {
+    users,
+    transactions,
+    announcements,
+    tickets,
+    customQuestions,
+    customVignettes,
+    saveUser,
+    approveTransaction,
+    declineTransaction,
+    deleteTransaction,
+    addAnnouncement,
+    deleteAnnouncement,
+    respondToTicket,
+    deleteTicket,
+    addCustomQuestion,
+    addCustomVignette,
+    clearAllAdminData
+  } = useFirebaseSync();
 
   // Question Form states
   const [qSubject, setQSubject] = useState<'clinical' | 'assessment' | 'abnormal' | 'counseling'>('abnormal');
@@ -103,7 +70,7 @@ export default function CurriculumAdmin() {
     window.location.reload();
   };
 
-  const handleAddQuestion = (e: React.FormEvent) => {
+  const handleAddQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!qQuestion || !qOptA || !qOptB || !qOptC || !qOptD) return;
 
@@ -117,9 +84,7 @@ export default function CurriculumAdmin() {
       reference: qReference || 'Syllabus reference handbook'
     };
 
-    const next = [...customQuestions, newQ];
-    setCustomQuestions(next);
-    localStorage.setItem('yuki_custom_questions', JSON.stringify(next));
+    await addCustomQuestion(newQ);
 
     // Reset Form
     setQQuestion('');
@@ -132,7 +97,7 @@ export default function CurriculumAdmin() {
     alert('Custom exam item saved to database! 📑🐾');
   };
 
-  const handleAddVignette = (e: React.FormEvent) => {
+  const handleAddVignette = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vTitle || !vProblems || !vDiagnosis) return;
 
@@ -153,9 +118,7 @@ export default function CurriculumAdmin() {
       suggestedInterventions: parsedInterventions.length > 0 ? parsedInterventions : ['Cognitive Behavioral Therapy']
     };
 
-    const next = [...customVignettes, newV];
-    setCustomVignettes(next);
-    localStorage.setItem('yuki_custom_vignettes', JSON.stringify(next));
+    await addCustomVignette(newV);
 
     // Reset Form
     setVTitle('');
@@ -170,60 +133,34 @@ export default function CurriculumAdmin() {
   };
 
   // GCash Handlers
-  const handleApproveTx = (txId: string) => {
-    const updatedTxs = transactions.map((t) => {
-      if (t.id === txId) {
-        // Automatically update matching users suite
-        const updatedUsers = { ...users };
-        const userEmail = t.email?.trim().toLowerCase();
-        if (userEmail && updatedUsers[userEmail]) {
-          updatedUsers[userEmail].suite = t.chosenSuite || 'Lifetime Access (₱249)';
-          setUsers(updatedUsers);
-          localStorage.setItem('yuki_db_users', JSON.stringify(updatedUsers));
-        }
-        return { ...t, status: 'approved' };
-      }
-      return t;
-    });
-
-    setTransactions(updatedTxs);
-    localStorage.setItem('yuki_gcash_transactions', JSON.stringify(updatedTxs));
+  const handleApproveTx = async (txId: string) => {
+    await approveTransaction(txId);
     alert('GCash payment approved! User account suite instantly elevated. 📋🌸');
   };
 
-  const handleDeclineTx = (txId: string) => {
-    const updatedTxs = transactions.map((t) => {
-      if (t.id === txId) {
-        return { ...t, status: 'declined' };
-      }
-      return t;
-    });
-
-    setTransactions(updatedTxs);
-    localStorage.setItem('yuki_gcash_transactions', JSON.stringify(updatedTxs));
+  const handleDeclineTx = async (txId: string) => {
+    await declineTransaction(txId);
     alert('GCash reference marked as declined.');
   };
 
-  const handleDeleteTx = (txId: string) => {
-    const next = transactions.filter((t) => t.id !== txId);
-    setTransactions(next);
-    localStorage.setItem('yuki_gcash_transactions', JSON.stringify(next));
+  const handleDeleteTx = async (txId: string) => {
+    await deleteTransaction(txId);
   };
 
   // User Suite modification handler
-  const handleUpdateUserSuite = (userEmail: string, chosenSuite: string) => {
-    const updatedUsers = { ...users };
-    const key = userEmail.toLowerCase();
-    if (updatedUsers[key]) {
-      updatedUsers[key].suite = chosenSuite;
-      setUsers(updatedUsers);
-      localStorage.setItem('yuki_db_users', JSON.stringify(updatedUsers));
+  const handleUpdateUserSuite = async (userEmail: string, chosenSuite: string) => {
+    const key = userEmail.toLowerCase().trim();
+    if (users[key]) {
+      await saveUser(key, {
+        ...users[key],
+        suite: chosenSuite
+      });
       alert(`Access tier for ${userEmail} set directly to "${chosenSuite}"! 🗝️🌻`);
     }
   };
 
   // Announcements Handlers
-  const handlePostAnnouncement = (e: React.FormEvent) => {
+  const handlePostAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!annTitle || !annContent) return;
 
@@ -235,43 +172,26 @@ export default function CurriculumAdmin() {
       createdAt: new Date().toISOString()
     };
 
-    const next = [newAnn, ...announcements];
-    setAnnouncements(next);
-    localStorage.setItem('yuki_announcements', JSON.stringify(next));
+    await addAnnouncement(newAnn);
 
     setAnnTitle('');
     setAnnContent('');
     alert('Announcement published successfully! Displayed instantly on student boards. 📢👩‍🏫');
   };
 
-  const handleDeleteAnnouncement = (id: string) => {
-    const next = announcements.filter((a) => a.id !== id);
-    setAnnouncements(next);
-    localStorage.setItem('yuki_announcements', JSON.stringify(next));
+  const handleDeleteAnnouncement = async (id: string) => {
+    await deleteAnnouncement(id);
   };
 
   // Support Inquiries address
-  const handleAddressTicketSubmit = (ticketId: string) => {
+  const handleAddressTicketSubmit = async (ticketId: string) => {
     const answer = ticketReplies[ticketId];
     if (!answer || !answer.trim()) {
       alert('Please write an answer before dispatching response.');
       return;
     }
 
-    const updatedTickets = tickets.map((tk) => {
-      if (tk.id === ticketId) {
-        return {
-          ...tk,
-          status: 'addressed',
-          response: answer,
-          addressedAt: new Date().toISOString()
-        };
-      }
-      return tk;
-    });
-
-    setTickets(updatedTickets);
-    localStorage.setItem('yuki_help_tickets', JSON.stringify(updatedTickets));
+    await respondToTicket(ticketId, answer);
 
     setTicketReplies((prev) => {
       const copy = { ...prev };
@@ -282,24 +202,13 @@ export default function CurriculumAdmin() {
     alert('Help ticket inquiry officially addressed! Sent response back to student.');
   };
 
-  const handleDeleteTicket = (ticketId: string) => {
-    const next = tickets.filter((t) => t.id !== ticketId);
-    setTickets(next);
-    localStorage.setItem('yuki_help_tickets', JSON.stringify(next));
+  const handleDeleteTicket = async (ticketId: string) => {
+    await deleteTicket(ticketId);
   };
 
-  const handleClearDatabase = () => {
-    if (window.confirm('Do you want to wipe clean all custom admin entries? This resets questions, transactions, logs, announcements, and help tickets.')) {
-      localStorage.removeItem('yuki_custom_questions');
-      localStorage.removeItem('yuki_custom_vignettes');
-      localStorage.removeItem('yuki_gcash_transactions');
-      localStorage.removeItem('yuki_announcements');
-      localStorage.removeItem('yuki_help_tickets');
-      setCustomQuestions([]);
-      setCustomVignettes([]);
-      setTransactions([]);
-      setAnnouncements([]);
-      setTickets([]);
+  const handleClearDatabase = async () => {
+    if (window.confirm('Do you want to wipe clean all custom admin entries from Cloud Firestore? This resets questions, transactions, logs, announcements, and help tickets.')) {
+      await clearAllAdminData();
       alert('Database resets applied!');
     }
   };

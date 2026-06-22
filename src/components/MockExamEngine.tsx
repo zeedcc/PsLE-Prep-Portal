@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MOCK_QUESTIONS } from '../data';
 import { Question } from '../types';
 import { Play, RotateCcw, AlertTriangle, CheckCircle, HelpCircle, ArrowRight, Eye, Trophy, Sparkles, Cpu, Loader2, StickyNote, X, Plus, Trash2 } from 'lucide-react';
+import { useFirebaseSync } from '../contexts/FirebaseSyncContext';
 
 interface MockExamEngineProps {
   selectedSubject: 'all' | 'abnormal' | 'assessment' | 'counseling' | 'clinical' | 'ethics';
@@ -14,6 +15,7 @@ export default function MockExamEngine({
   onAddScore,
   onSelectSubject,
 }: MockExamEngineProps) {
+  const { customQuestions } = useFirebaseSync();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -151,16 +153,7 @@ export default function MockExamEngine({
   };
 
   useEffect(() => {
-    let custom: Question[] = [];
-    try {
-      const stored = localStorage.getItem('yuki_custom_questions');
-      if (stored) {
-        custom = JSON.parse(stored);
-      }
-    } catch (e) {
-      console.error('Error fetching custom admin questions:', e);
-    }
-    const combined = [...MOCK_QUESTIONS, ...custom];
+    const combined = [...MOCK_QUESTIONS, ...customQuestions];
     let filtered = combined;
     if (selectedSubject !== 'all') {
       filtered = combined.filter((q) => q.subject === selectedSubject);
@@ -172,7 +165,7 @@ export default function MockExamEngine({
     setUserAnswers({});
     setIsSubmitted({});
     setIsExamCompleted(false);
-  }, [selectedSubject]);
+  }, [selectedSubject, customQuestions]);
 
   // Handle timer countdown
   useEffect(() => {
@@ -188,16 +181,7 @@ export default function MockExamEngine({
   }, [isTimerActive, timer, isExamCompleted]);
 
   const startPractice = (mode: 'review' | 'exam') => {
-    let custom: Question[] = [];
-    try {
-      const stored = localStorage.getItem('yuki_custom_questions');
-      if (stored) {
-        custom = JSON.parse(stored);
-      }
-    } catch (e) {
-      console.error('Error fetching custom admin questions:', e);
-    }
-    const combined = [...MOCK_QUESTIONS, ...custom];
+    const combined = [...MOCK_QUESTIONS, ...customQuestions];
     let filtered = combined;
     if (selectedSubject !== 'all') {
       filtered = combined.filter((q) => q.subject === selectedSubject);

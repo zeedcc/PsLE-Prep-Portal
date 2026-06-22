@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { HelpCircle, PhoneCall, Sparkles, Send, ShieldCheck, Heart, Landmark } from 'lucide-react';
+import { useFirebaseSync } from '../contexts/FirebaseSyncContext';
 
 export default function CashHelpDesk() {
+  const { transactions, tickets, addTransaction, addTicket } = useFirebaseSync();
   const [receiverPhone] = useState('09763333248');
   const [receiverName] = useState('DEDC');
   const [userGcashNum, setUserGcashNum] = useState('');
@@ -27,28 +29,26 @@ export default function CashHelpDesk() {
     }
 
     setIsTransacting(true);
-    setTimeout(() => {
+    const userEmail = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+    const newTx = {
+      id: `tx-${Date.now()}`,
+      email: userEmail,
+      userGcashNum,
+      referenceNum,
+      amount,
+      chosenSuite,
+      senderName: senderName || 'Anonymous Scholar',
+      status: 'pending',
+      createdAt: new Date().toISOString()
+    };
+
+    setTimeout(async () => {
       setIsTransacting(false);
       setTransactionSuccess(true);
-      const userEmail = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
-      const newTx = {
-        id: `tx-${Date.now()}`,
-        email: userEmail,
-        userGcashNum,
-        referenceNum,
-        amount,
-        chosenSuite,
-        senderName: senderName || 'Anonymous Scholar',
-        status: 'pending',
-        createdAt: new Date().toISOString()
-      };
       setSubmittedTx(newTx);
 
       try {
-        const stored = localStorage.getItem('yuki_gcash_transactions');
-        const transactions = stored ? JSON.parse(stored) : [];
-        transactions.push(newTx);
-        localStorage.setItem('yuki_gcash_transactions', JSON.stringify(transactions));
+        await addTransaction(newTx);
       } catch (err) {
         console.error('Error saving transaction', err);
       }
@@ -62,26 +62,23 @@ export default function CashHelpDesk() {
     if (!ticketSubject || !ticketBody) return;
 
     setIsSendingTicket(true);
-    setTimeout(() => {
+    const userEmail = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
+    const newTicket = {
+      id: `ticket-${Date.now()}`,
+      email: userEmail,
+      subject: ticketSubject,
+      body: ticketBody,
+      status: 'pending',
+      response: '',
+      createdAt: new Date().toISOString()
+    };
+
+    setTimeout(async () => {
       setIsSendingTicket(false);
       setTicketSent(true);
 
-      const userEmail = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
-      const newTicket = {
-        id: `ticket-${Date.now()}`,
-        email: userEmail,
-        subject: ticketSubject,
-        body: ticketBody,
-        status: 'pending',
-        response: '',
-        createdAt: new Date().toISOString()
-      };
-
       try {
-        const stored = localStorage.getItem('yuki_help_tickets');
-        const tickets = stored ? JSON.parse(stored) : [];
-        tickets.push(newTicket);
-        localStorage.setItem('yuki_help_tickets', JSON.stringify(tickets));
+        await addTicket(newTicket);
       } catch (err) {
         console.error('Error saving help ticket', err);
       }
@@ -564,12 +561,7 @@ export default function CashHelpDesk() {
           {/* Past tickets accordion / list */}
           {(() => {
             const userEmail = localStorage.getItem('yuki_user_email') || 'niszelmariedizondelacruz@gmail.com';
-            let past: any[] = [];
-            try {
-              const stored = localStorage.getItem('yuki_help_tickets');
-              past = stored ? JSON.parse(stored) : [];
-            } catch {}
-            const myTickets = past.filter((t: any) => t.email && t.email.toLowerCase() === userEmail.toLowerCase());
+            const myTickets = tickets.filter((t: any) => t.email && t.email.toLowerCase() === userEmail.toLowerCase());
 
             if (myTickets.length === 0) return null;
 

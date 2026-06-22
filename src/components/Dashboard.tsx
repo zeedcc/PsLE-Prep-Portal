@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Book, ShieldAlert, Award, FileText, Search, BookOpen, Star, RefreshCw, Layers, Scale, CheckCircle2, Circle } from 'lucide-react';
 import BookCover from './BookCover';
+import { useFirebaseSync } from '../contexts/FirebaseSyncContext';
 
 interface DashboardProps {
   stats: {
@@ -13,6 +14,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ stats, onNavigate, onSelectSubject }: DashboardProps) {
+  const { announcements } = useFirebaseSync();
   const [searchQuery, setSearchQuery] = useState('');
 
   // Complete Interactive 30 Ethics & Laws topics requested by user
@@ -131,14 +133,7 @@ export default function Dashboard({ stats, onNavigate, onSelectSubject }: Dashbo
       subj.desc.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const announcements = (() => {
-    try {
-      const stored = localStorage.getItem('yuki_announcements');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  })();
+
 
   return (
     <div className="space-y-8 animate-fade-in">

@@ -46,8 +46,10 @@ import CashHelpDesk from './components/CashHelpDesk';
 import Preferences from './components/Preferences';
 import CurriculumAdmin from './components/CurriculumAdmin';
 import AuthGate from './components/AuthGate';
+import { useFirebaseSync } from './contexts/FirebaseSyncContext';
 
 export default function App() {
+  const { users } = useFirebaseSync();
   const [activeTab, setActiveTab] = useState<
     'home' | 'exams' | 'library' | 'plan' | 'tos' | 'copilot' | 'referrals' | 'dsm5' | 'metrics' | 'focus' | 'gwa' | 'help' | 'preferences' | 'admin'
   >('home');
@@ -107,17 +109,9 @@ export default function App() {
   };
 
   const userSuite = (() => {
-    try {
-      const stored = localStorage.getItem('yuki_db_users');
-      if (stored) {
-        const db = JSON.parse(stored);
-        const normalized = userEmail.trim().toLowerCase();
-        if (db[normalized] && db[normalized].suite) {
-          return db[normalized].suite;
-        }
-      }
-    } catch (e) {
-      console.error(e);
+    const normalized = userEmail.trim().toLowerCase();
+    if (users && users[normalized] && users[normalized].suite) {
+      return users[normalized].suite;
     }
     return 'Free Tier';
   })();

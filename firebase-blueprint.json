@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User account containing login credentials and registered subscription levels",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "password": { "type": "string" },
+        "securityQuestion": { "type": "string" },
+        "securityAnswer": { "type": "string" },
+        "suite": { "type": "string" }
+      },
+      "required": ["email", "securityQuestion", "securityAnswer"]
+    },
+    "GcashTransaction": {
+      "title": "GcashTransaction",
+      "description": "Record of a diagnostic GCash subscription payment registration and approval status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "userGcashNum": { "type": "string" },
+        "referenceNum": { "type": "string" },
+        "amount": { "type": "string" },
+        "senderName": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "chosenSuite": { "type": "string" }
+      },
+      "required": ["id", "email", "userGcashNum", "referenceNum", "amount"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Global coordinator notice displayed on all student dashboard workspaces",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "tag": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "content"]
+    },
+    "HelpTicket": {
+      "title": "HelpTicket",
+      "description": "User submit ticket request to clear app blockages or report glitches",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "status": { "type": "string" },
+        "response": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "addressedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "subject", "body"]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "Examiner defined practice multiple-choice evaluation element",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "subject": { "type": "string" },
+        "question": { "type": "string" },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "number" },
+        "explanation": { "type": "string" },
+        "reference": { "type": "string" }
+      },
+      "required": ["id", "subject", "question", "options", "correctIndex", "explanation"]
+    },
+    "CustomVignette": {
+      "title": "CustomVignette",
+      "description": "Coordinator exam clinical case analysis study items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string" },
+        "presentingProblems": { "type": "string" },
+        "historyOfPresentIllness": { "type": "string" },
+        "mentalStatusExam": { "type": "string" },
+        "expectedDiagnosis": { "type": "string" },
+        "suggestedInterventions": { "type": "array" }
+      },
+      "required": ["id", "title", "presentingProblems", "expectedDiagnosis"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles indexed by database ID keys"
+    },
+    "gcash_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/GcashTransaction" },
+      "description": "GCash billing and audit listings"
+    },
+    "announcements/{annId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Shared alerts collection"
+    },
+    "help_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/HelpTicket" },
+      "description": "Active tickets submitted by the prep students"
+    },
+    "custom_questions/{qId}": {
+      "schema": { "$ref": "#/entities/CustomQuestion" },
+      "description": "Student exam custom items"
+    },
+    "custom_vignettes/{vId}": {
+      "schema": { "$ref": "#/entities/CustomVignette" },
+      "description": "Student clinical vignette items"
+    }
+  }
+}

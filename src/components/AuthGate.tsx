@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Lock, Eye, EyeOff, KeyRound, Sparkles, UserPlus, LogIn, HelpCircle } from 'lucide-react';
+import { useFirebaseSync } from '../contexts/FirebaseSyncContext';
 
 interface AuthGateProps {
   onSuccess: (email: string) => void;
@@ -23,6 +24,7 @@ const SECURITY_QUESTIONS = [
 
 export default function AuthGate({ onSuccess }: AuthGateProps) {
   const [view, setView] = useState<'login' | 'signup' | 'forgot'>('login');
+  const { users, saveUser } = useFirebaseSync();
   
   // Fields
   const [email, setEmail] = useState('');
@@ -44,42 +46,35 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Initialize DB of local users with default test accounts
+  // Auto-seed default demo credentials to Firestore if missing
   useEffect(() => {
-    const existingUsers = localStorage.getItem('yuki_db_users');
-    if (!existingUsers) {
-      const defaultUsers: Record<string, UserRecord> = {
-        'niszelmariedizondelacruz@gmail.com': {
-          email: 'niszelmariedizondelacruz@gmail.com',
-          password: 'password',
-          securityQuestion: "Name of your cozy companion?",
-          securityAnswer: 'Yuki',
-          suite: 'Lifetime Access (₱249)'
-        },
-        'studyfilesbyz@gmail.com': {
-          email: 'studyfilesbyz@gmail.com',
-          password: 'password',
-          securityQuestion: "Your favorite psychology theorist/theory?",
-          securityAnswer: 'Piaget',
-          suite: 'Lifetime Access (₱249)'
+    const seedDefaults = async () => {
+      const target1 = 'niszelmariedizondelacruz@gmail.com';
+      const target2 = 'studyfilesbyz@gmail.com';
+      
+      if (users && Object.keys(users).length > 0) {
+        if (!users[target1]) {
+          await saveUser(target1, {
+            email: target1,
+            password: 'password',
+            securityQuestion: "Name of your cozy companion?",
+            securityAnswer: 'yuki',
+            suite: 'Lifetime Access (₱249)'
+          });
         }
-      };
-      localStorage.setItem('yuki_db_users', JSON.stringify(defaultUsers));
-    }
-  }, []);
-
-  const getLocalUsers = (): Record<string, UserRecord> => {
-    try {
-      const stored = localStorage.getItem('yuki_db_users');
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  };
-
-  const saveLocalUsers = (users: Record<string, UserRecord>) => {
-    localStorage.setItem('yuki_db_users', JSON.stringify(users));
-  };
+        if (!users[target2]) {
+          await saveUser(target2, {
+            email: target2,
+            password: 'password',
+            securityQuestion: "Your favorite psychology theorist/theory?",
+            securityAnswer: 'piaget',
+            suite: 'Lifetime Access (₱249)'
+          });
+        }
+      }
+    };
+    seedDefaults();
+  }, [users]);
 
   const clearMessages = () => {
     setErrorMsg('');
@@ -96,8 +91,7 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const db = getLocalUsers();
-    const user = db[normalizedEmail];
+    const user = users[normalizedEmail];
 
     if (user && user.password === password) {
       setSuccessMsg('Authentication successful! Welcome back! ✨');
@@ -109,7 +103,7 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
     }
   };
 
-  const handleSignupSubmit = (e: React.FormEvent) => {
+  const handleSignupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearMessages();
 
@@ -129,22 +123,20 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const db = getLocalUsers();
 
-    if (db[normalizedEmail]) {
+    if (users[normalizedEmail]) {
       setErrorMsg('This student email is already registered. Try logging in instead!');
       return;
     }
 
-    // Register user
-    db[normalizedEmail] = {
+    // Register user to Firebase live sync
+    await saveUser(normalizedEmail, {
       email: normalizedEmail,
       password,
       securityQuestion,
       securityAnswer: securityAnswer.trim().toLowerCase(),
       suite: 'Free Tier',
-    };
-    saveLocalUsers(db);
+    });
 
     setSuccessMsg('Registration complete! Welcome to the PsLE preparation program. Logging you in... 🐾🎨');
     setTimeout(() => {
@@ -162,15 +154,14 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const db = getLocalUsers();
-    const user = db[normalizedEmail];
+    const user = users[normalizedEmail];
 
     if (!user) {
       setErrorMsg('No registered applicant was found with those email coordinates.');
       return;
     }
 
-    setMatchedUser(user);
+    setMatchedUser(user as UserRecord);
     setRecoveryStep('answer-question');
     setSuccessMsg('Validation match! Please answer your chosen security challenge question below.');
   };
@@ -200,7 +191,7 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
     }
   };
 
-  const handleSetNewPassword = (e: React.FormEvent) => {
+  const handleSetNewPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     clearMessages();
 
@@ -224,28 +215,26 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
       return;
     }
 
-    const db = getLocalUsers();
     const key = matchedUser.email.toLowerCase();
 
-    if (db[key]) {
-      db[key].password = newPassword;
-      saveLocalUsers(db);
-      setSuccessMsg('Your security password has been updated! Moving to Sign In... 🌻🔑');
-      
-      setTimeout(() => {
-        setView('login');
-        // Pre-fill email for convenience
-        setEmail(matchedUser.email);
-        setPassword('');
-        setConfirmPassword('');
-        setSecurityAnswer('');
-        setRecoveryStep('input-email');
-        setMatchedUser(null);
-        clearMessages();
-      }, 2000);
-    } else {
-      setErrorMsg('Error saving new password coordinate. Try registering.');
-    }
+    await saveUser(key, {
+      ...matchedUser,
+      password: newPassword,
+    });
+    
+    setSuccessMsg('Your security password has been updated! Moving to Sign In... 🌻🔑');
+    
+    setTimeout(() => {
+      setView('login');
+      // Pre-fill email for convenience
+      setEmail(matchedUser.email);
+      setPassword('');
+      setConfirmPassword('');
+      setSecurityAnswer('');
+      setRecoveryStep('input-email');
+      setMatchedUser(null);
+      clearMessages();
+    }, 2000);
   };
 
   return (
@@ -398,15 +387,7 @@ export default function AuthGate({ onSuccess }: AuthGateProps) {
                 </p>
               </div>
 
-              {/* Developer Hints Box */}
-              <div className="bg-[#1F1531]/40 border border-[#402F5E]/60 p-3.5 rounded-2xl space-y-1.5 mt-2">
-                <h4 className="text-[9px] font-bold text-pink-300 uppercase tracking-widest flex items-center gap-1">
-                  💡 Test Sandbox Credentials
-                </h4>
-                <p className="text-[10px] text-[#D5C2E7]/80 leading-relaxed">
-                  Default email: <code className="text-pink-200">niszelmariedizondelacruz@gmail.com</code> (password is <code className="text-pink-200">password</code>). Companion is <code className="text-pink-200">Yuki</code>. Let's study! 🐾
-                </p>
-              </div>
+
             </motion.form>
           )}
 
