@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Cute Pastel Pink & Magic Purple Aesthetic */
+body {
+  background-color: #FFF0F2;
+  color: #2F1F2F;
+  font-family: var(--font-sans);
+}
+
+/* Custom whimsical scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF0F2;
+}
+::-webkit-scrollbar-thumb {
+  background: #FFD1DC;
+  border: 2.5px solid #FFF0F2;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FFBACF;
+}
+
+/* Playful pulse keyframe for hearts */
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.animate-heart-pulse {
+  animation: heartPulse 2.5s infinite ease-in-out;
+}
+
+

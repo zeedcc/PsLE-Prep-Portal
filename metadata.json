@@ -1,0 +1,8 @@
+{
+  "name": "BoardPassPH for PsLE",
+  "description": "A comprehensive preparation portal for the Philippine Psychologist Licensure Examination (PsLE) with interactive mock exams, AI-guided clinical case study formulations, psychometric test libraries, and customized study plan builders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
