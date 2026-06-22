@@ -80,9 +80,6 @@ export default function Preferences({ onSave, onLogout }: PreferencesProps) {
               placeholder="e.g. yourname@gmail.com"
               className="w-full bg-white border-2 border-[#FFD1DC] rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-[#FF5D8F]"
             />
-            <p className="text-[9.5px] text-gray-400 leading-normal font-sans">
-              To test the locked **Curriculum Admin** panel, change this email configuration to **studyfilesbyz@gmail.com**!
-            </p>
           </div>
 
           {/* Study Companion Name */}

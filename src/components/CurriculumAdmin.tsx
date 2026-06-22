@@ -234,15 +234,6 @@ export default function CurriculumAdmin() {
           <div className="bg-[#FFF9EE] p-4 rounded-2xl border border-dashed border-[#FCDCB4] text-[10.5px] text-amber-900 max-w-md w-full">
             Your current credential identifier is defined as: <code className="bg-white/80 px-1 py-0.5 rounded font-bold font-mono">{activeUserEmail}</code>
           </div>
-
-          <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-sm pt-2">
-            <button
-              onClick={handleBypassCredentials}
-              className="bg-[#FF5D8F] hover:bg-[#FF4D6D] text-white border-b-4 border-[#D94C72] active:border-b-0 py-2.5 px-4 rounded-xl font-display font-bold text-xs flex-1 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
-            >
-              🚀 Simulate studyfilesbyz@gmail.com Account
-            </button>
-          </div>
         </div>
       </div>
     );
